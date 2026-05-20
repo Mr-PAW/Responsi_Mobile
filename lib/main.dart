@@ -11,10 +11,7 @@ class MyApp extends StatelessWidget {
     return MaterialApp(
       title: 'Space News App',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        primarySwatch: Colors.blueGrey,
-        fontFamily: 'Roboto', 
-      ),
+      theme: ThemeData(primarySwatch: Colors.blueGrey, fontFamily: 'Roboto'),
       home: LoginPage(),
     );
   }

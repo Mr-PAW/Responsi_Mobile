@@ -1,55 +1,34 @@
-import 'package:sqflite/sqflite.dart';
-import 'package:path/path.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
-class DatabaseHelper {
-  static final DatabaseHelper _instance = DatabaseHelper._internal();
-  factory DatabaseHelper() => _instance;
-  DatabaseHelper._internal();
-
-  static Database? _database;
-
-  Future<Database> get database async {
-    if (_database != null) return _database!;
-    _database = await _initDatabase();
-    return _database!;
-  }
-
-  Future<Database> _initDatabase() async {
-    String path = join(await getDatabasesPath(), 'app_database.db');
-    return await openDatabase(
-      path,
-      version: 1,
-      onCreate: (db, version) {
-        return db.execute(
-          'CREATE TABLE users(id INTEGER PRIMARY KEY AUTOINCREMENT, username TEXT, password TEXT)',
-        );
-      },
-    );
-  }
-
-  Future<bool> registerUser(String username, String password) async {
-    final db = await database;
-
-    // Cek apakah username sudah ada
-    final List<Map<String, dynamic>> existingUser = await db.query(
-      'users',
-      where: 'username = ?',
-      whereArgs: [username],
-    );
-
-    if (existingUser.isNotEmpty) return false;
-
-    await db.insert('users', {'username': username, 'password': password});
-    return true;
-  }
+class AuthHelper {
+  static const String _correctUsername = 'admin';
+  static const String _correctPassword = 'admin123';
+  static const String _isLoggedInKey = 'is_logged_in';
+  static const String _loggedInUsernameKey = 'logged_in_username';
 
   Future<bool> loginUser(String username, String password) async {
-    final db = await database;
-    final List<Map<String, dynamic>> users = await db.query(
-      'users',
-      where: 'username = ? AND password = ?',
-      whereArgs: [username, password],
-    );
-    return users.isNotEmpty;
+    if (username == _correctUsername && password == _correctPassword) {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setBool(_isLoggedInKey, true);
+      await prefs.setString(_loggedInUsernameKey, username);
+      return true;
+    }
+    return false;
+  }
+
+  Future<bool> isLoggedIn() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getBool(_isLoggedInKey) ?? false;
+  }
+
+  Future<String?> getLoggedInUsername() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getString(_loggedInUsernameKey);
+  }
+
+  Future<void> logout() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove(_isLoggedInKey);
+    await prefs.remove(_loggedInUsernameKey);
   }
 }

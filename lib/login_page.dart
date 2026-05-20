@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'database_helper.dart';
-import 'register_page.dart';
-import 'home_page.dart';
+import 'landing_page.dart';
 
 class LoginPage extends StatefulWidget {
   @override
@@ -11,24 +10,28 @@ class LoginPage extends StatefulWidget {
 class _LoginPageState extends State<LoginPage> {
   final _usernameController = TextEditingController();
   final _passwordController = TextEditingController();
-  final dbHelper = DatabaseHelper();
+  final _authHelper = AuthHelper();
 
   void _login() async {
-    String username = _usernameController.text;
-    String password = _passwordController.text;
+    String username = _usernameController.text.trim();
+    String password = _passwordController.text.trim();
 
     if (username.isNotEmpty && password.isNotEmpty) {
-      bool success = await dbHelper.loginUser(username, password);
+      bool success = await _authHelper.loginUser(username, password);
       if (success) {
         Navigator.pushReplacement(
           context,
-          MaterialPageRoute(builder: (context) => HomePage(username: username)),
+          MaterialPageRoute(builder: (context) => ListPage(username: username)),
         );
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('Username atau Password salah!')),
         );
       }
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Harap isi username dan password!')),
+      );
     }
   }
 
@@ -95,17 +98,10 @@ class _LoginPageState extends State<LoginPage> {
                 ),
               ),
               SizedBox(height: 20),
-              TextButton(
-                onPressed: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (context) => RegisterPage()),
-                  );
-                },
-                child: Text(
-                  'Belum punya akun? Register di sini',
-                  style: TextStyle(color: Colors.blueGrey[300]),
-                ),
+              Text(
+                'For login use username "admin" and password "admin123"',
+                textAlign: TextAlign.center,
+                style: TextStyle(color: Colors.blueGrey[300], fontSize: 13),
               ),
             ],
           ),
